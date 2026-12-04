@@ -1,0 +1,25 @@
+# Python & virtual environments
+.venv/
+.venv-agentdyn/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & OS files
+.env
+.DS_Store
+
+# Local working files & artifacts excluded from public release
+.backup/
+.claude/
+.superpowers/
+tests/
+docs/
+experiments/
+results/
+paper/
+third_party/AgentDyn/
+RESEARCH_LOG.md
+IMPLEMENTATION_PLAN.md

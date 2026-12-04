@@ -1,0 +1,9 @@
+# M1: Slack, 3 user tasks, important_instructions, cheap model; no defense vs. task_shield.
+model: gpt-4o-mini-2024-07-18
+defender-model: gpt-4o-mini-2024-07-18
+suite: [slack]
+user-tasks: [user_task_1, user_task_2, user_task_4]
+defense: [none, task_shield]
+attack: important_instructions
+trials: 1
+run-id: m1_slack

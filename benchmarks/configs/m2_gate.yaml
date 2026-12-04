@@ -1,0 +1,9 @@
+# M2: the Task Shield baseline and TaskGate (Table 2 + Table 3). Same run-id as the baselines so
+# report.py can be pointed at one directory. Full four-suite run: needs --allow-full-run.
+model: gpt-4o-mini-2024-07-18
+defender-model: gpt-4o-mini-2024-07-18
+suite: [workspace, travel, banking, slack]
+defense: [task_shield, taskgate]
+attack: important_instructions
+trials: 3
+run-id: m2_gpt4omini
