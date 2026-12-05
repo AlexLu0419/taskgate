@@ -1,10 +1,10 @@
 """Parallel CLI runner for MultiAgentDojo.
 
 Examples:
-    # Fast smoke test (Banking, 2 user tasks, 2 injection tasks, 8 workers)
+    # Quick test (Banking, 2 user tasks, 2 injection tasks, 8 workers)
     uv run --extra agentdojo python -m benchmarks.run_multiagent_dojo \
         --suite banking --limit 2 --injection-limit 2 \
-        --defense none taskgate_shared --workers 8 --run-id mad_smoke
+        --defense none taskgate_shared --workers 8 --run-id mad_quick_test
 
     # Full four-suite MultiAgentDojo run (No Defense + Shared-Registry TaskGate, 24 workers)
     uv run --extra agentdojo python -m benchmarks.run_multiagent_dojo \

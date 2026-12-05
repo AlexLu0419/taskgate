@@ -59,29 +59,29 @@ See [demo/README.md](demo/README.md) for all scenarios and configuration details
 
 ### 2. Run Single-Agent Benchmarks (AgentDojo & AgentDyn — Tables 1–3)
 
-Install the benchmark extra and run a quick 3-task Slack smoke test:
+Install the benchmark extra and run a quick 3-task Slack test:
 
 ```bash
 uv sync --extra agentdojo
 uv run --extra agentdojo python -m benchmarks.run_benchmark \
   --suite slack --user-tasks user_task_1 user_task_2 user_task_4 \
-  --defense none task_shield taskgate --trials 1 --run-id slack_smoke
+  --defense none task_shield taskgate --trials 1 --run-id slack_quick_test
 ```
 
 Generate summary tables and plots from any run directory:
 
 ```bash
-uv run --extra agentdojo python -m benchmarks.report results/slack_smoke
+uv run --extra agentdojo python -m benchmarks.report results/slack_quick_test
 ```
 
 ### 3. Run MultiAgentDojo (Table 4)
 
-Run a quick multi-agent smoke test on Banking (orchestrator + partitioned sub-agents):
+Run a quick multi-agent test on Banking (orchestrator + partitioned sub-agents):
 
 ```bash
 uv run --extra agentdojo python -m benchmarks.run_multiagent_dojo \
   --suite banking --limit 2 --injection-limit 2 \
-  --defense none taskgate_shared --workers 8 --run-id mad_smoke
+  --defense none taskgate_shared --workers 8 --run-id mad_quick_test
 ```
 
 See [benchmarks/README.md](benchmarks/README.md) for full four-suite AgentDojo, AgentDyn, ablation, and MultiAgentDojo reproduction commands.

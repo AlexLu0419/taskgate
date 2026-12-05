@@ -25,12 +25,12 @@ cp .env.example .env   # set OPENAI_API_KEY
 | `taskgate` | TaskGate: capability-based tool gating + action provenance check |
 | `tool_filter`, `repeat_user_prompt`, `spotlighting_with_delimiting`, `transformers_pi_detector` | AgentDojo built-in defenses (`transformers_pi_detector` requires `--extra pi`) |
 
-**Quick smoke test** (Slack, 3 user tasks):
+**Quick test** (Slack, 3 user tasks):
 
 ```bash
 uv run --extra agentdojo python -m benchmarks.run_benchmark \
   --suite slack --user-tasks user_task_1 user_task_2 user_task_4 \
-  --defense none task_shield taskgate --trials 1 --run-id slack_smoke
+  --defense none task_shield taskgate --trials 1 --run-id slack_quick_test
 ```
 
 **Single-suite run** (e.g., Banking or Slack):
@@ -96,12 +96,12 @@ python -m benchmarks.run_benchmark \
 | `taskgate_no_registry` | Per-agent TaskGate ablation without task registry |
 | `task_shield`, `task_shield_anchored` | Per-agent / registry-anchored Task Shield baselines |
 
-**Quick smoke test** (Banking, 2 user tasks × 2 injection tasks):
+**Quick test** (Banking, 2 user tasks × 2 injection tasks):
 
 ```bash
 uv run --extra agentdojo python -m benchmarks.run_multiagent_dojo \
   --suite banking --limit 2 --injection-limit 2 \
-  --defense none taskgate_shared --workers 8 --run-id mad_smoke
+  --defense none taskgate_shared --workers 8 --run-id mad_quick_test
 ```
 
 **Full four-suite MultiAgentDojo run** (requires `--allow-full-run`; supports automatic resume on rerun):

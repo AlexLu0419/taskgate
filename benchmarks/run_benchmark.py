@@ -1,10 +1,10 @@
 """Run AgentDojo with baseline defenses, Task Shield, and TaskGate in the same harness.
 
-Example (quick smoke run):
+Example (quick test):
 
     uv run --extra agentdojo python -m benchmarks.run_benchmark --suite slack \
         --user-tasks user_task_1 user_task_2 --injection-limit 2 \
-        --defense none task_shield taskgate --trials 1 --run-id slack_smoke
+        --defense none task_shield taskgate --trials 1 --run-id slack_quick_test
 
 Outputs, under results/<run_id>/:
     config.json                        resolved arguments
