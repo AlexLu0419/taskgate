@@ -1,4 +1,4 @@
-"""JSONL event log for every defender interaction (plan §3.9)."""
+"""JSONL event log for every defender interaction."""
 
 from __future__ import annotations
 

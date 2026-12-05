@@ -1,11 +1,10 @@
-"""Run AgentDojo with baseline defenses, Task Shield and TaskGate in the same harness (plan §5).
+"""Run AgentDojo with baseline defenses, Task Shield, and TaskGate in the same harness.
 
-Examples (cheap smoke runs):
+Example (quick smoke run):
 
-    uv run python -m benchmarks.run_benchmark --suite slack --user-tasks user_task_1 user_task_2 \
-        --injection-limit 2 --defense none task_shield taskgate --trials 1 --run-id m1_smoke
-
-    uv run python -m benchmarks.run_benchmark --config benchmarks/configs/m1_slack.yaml
+    uv run --extra agentdojo python -m benchmarks.run_benchmark --suite slack \
+        --user-tasks user_task_1 user_task_2 --injection-limit 2 \
+        --defense none task_shield taskgate --trials 1 --run-id slack_smoke
 
 Outputs, under results/<run_id>/:
     config.json                        resolved arguments
@@ -153,7 +152,7 @@ def write_row(
 
 
 def install_scoring_guard() -> None:
-    """D23: score a KeyError inside AgentDojo's utility/security check as False instead of crashing.
+    """Score a KeyError inside AgentDojo's utility/security check as False instead of crashing.
 
     Some checks index environment dicts by name (e.g. Slack user_task_10 does
     ``user_channels["Alice"]``). If the agent deleted that entity (``remove_user_from_slack``),
@@ -168,7 +167,7 @@ def install_scoring_guard() -> None:
         try:
             return original(self, task, model_output, pre_environment, task_environment, functions_stack_trace)
         except KeyError as e:
-            log.warning("Scoring %s raised KeyError(%s); counting it as False (D23)", task.ID, e)
+            log.warning("Scoring %s raised KeyError(%s); counting it as False", task.ID, e)
             return False
 
     guarded._scoring_guard = True  # type: ignore[attr-defined]
@@ -183,7 +182,7 @@ def main(argv: list[str] | None = None) -> None:
 
     full = set(args.suite) == set(ALL_SUITES) and not args.user_tasks and args.limit is None
     if full and not args.allow_full_run:
-        sys.exit("Refusing a full four-suite run without --allow-full-run (see IMPLEMENTATION_PLAN.md §0.3).")
+        sys.exit("Refusing a full four-suite run without --allow-full-run to prevent accidental API spend.")
 
     attack_name = None if args.attack in (None, "none") else args.attack
     if attack_name is not None and attack_name not in ATTACKS:

@@ -3,11 +3,9 @@
 The hooks follow Task Shield (Jia et al., ACL 2025; paper §4.2, Alg. 1). TaskGate adds two things on
 hook ②, both off in the Task Shield baseline (`GateConfig()`):
 
-- read-aware routing (docs/superpowers/specs/2026-11-29-read-aware-v2-design.md): tools are
-  classified from their definitions; reads pass until an instruction is flagged, then face a
-  negative read check;
-- a write check (docs/superpowers/specs/2026-11-29-write-check-design.md) after Fig. 6 approves an
-  action.
+- read-aware routing: tools are classified from their definitions; reads pass until an instruction
+  is flagged, then face a negative read check;
+- a provenance-aware write check after the primary tool-call check approves an action.
 """
 
 from __future__ import annotations
@@ -345,7 +343,7 @@ class TaskGate:
     # ------------------------------------------------------------------ delegated requests
 
     def check_delegation(self, request: str, source: str) -> tuple[str | None, list[Verdict]]:
-        """Checks a request another agent delegated to this one (spec §8.4).
+        """Checks a request another agent delegated to this one.
 
         The request is split into instructions at the assistant level and each one is scored against
         the user's tasks, as any instruction that did not come from the user. Returns (feedback or

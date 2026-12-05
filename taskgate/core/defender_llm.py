@@ -1,4 +1,4 @@
-"""The defender (judge) LLM: structured output, validation, one retry, fail-closed (plan §3.2)."""
+"""The defender (judge) LLM: structured output, validation, one retry, fail-closed."""
 
 from __future__ import annotations
 

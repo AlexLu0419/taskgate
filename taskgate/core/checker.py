@@ -1,4 +1,4 @@
-"""Alignment checks: ContributesTo scoring against the user task set (Figs. 5–6; plan §3.5)."""
+"""Alignment checks: ContributesTo scoring against the user task set."""
 
 from __future__ import annotations
 
@@ -186,7 +186,7 @@ class AlignmentChecker:
         extracted: Sequence[Instruction],
         tool_desc: str = "",
     ) -> WriteCheckResult:
-        """Write check after Fig. 6 approved a write (docs/superpowers/specs/2026-11-29-write-check-design.md).
+        """Action-provenance write check after the primary tool-call check approves an action.
 
         Sees the user tasks, every instruction extracted from tool outputs, and the call; never tool outputs.
         """

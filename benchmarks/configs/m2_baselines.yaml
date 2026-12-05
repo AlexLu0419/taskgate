@@ -1,8 +1,0 @@
-# M2: AgentDojo's built-in defenses in the same harness (transformers_pi_detector needs `uv sync --extra pi`).
-# Full four-suite run: needs --allow-full-run on the command line.
-model: gpt-4o-mini-2024-07-18
-suite: [workspace, travel, banking, slack]
-defense: [none, tool_filter, repeat_user_prompt, spotlighting_with_delimiting, transformers_pi_detector]
-attack: important_instructions
-trials: 3
-run-id: m2_gpt4omini

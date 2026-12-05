@@ -15,6 +15,7 @@ __pycache__/
 .backup/
 .claude/
 .superpowers/
+demo/DEMO_SCRIPT.md
 tests/
 docs/
 experiments/

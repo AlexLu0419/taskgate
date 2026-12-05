@@ -1,4 +1,4 @@
-"""Paper-style tables and figure from one or more run directories (plan §5).
+"""Summary tables and figure from one or more run directories.
 
     uv run python -m benchmarks.report results/<run_id> [results/<other_run_id> ...] --out results/<run_id>/report
 
@@ -24,12 +24,6 @@ DEFENSE_LABELS = {
     "transformers_pi_detector": "PI Detector",
     "task_shield": "Task Shield",
     "taskgate": "TaskGate",
-    # Earlier variants, kept so their finished runs still get readable labels.
-    "input_shield": "Input Shield",
-    "action_shield": "Action Shield",
-    "task_shield_no_restate": "No Restate",
-    "task_shield_readaware": "Read-aware v1",
-    "task_shield_readaware_v2": "Read-aware v2",
 }
 COMPARISON = ["none", "task_shield", "taskgate"]
 

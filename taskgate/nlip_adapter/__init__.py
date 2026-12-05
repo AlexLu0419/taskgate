@@ -1,7 +1,6 @@
-"""TaskGate for agents built on the NLIP project's libraries (nlip_sdk, nlip_agents).
+"""TaskGate adapter for agents built on the NLIP project's libraries (`nlip_sdk`, `nlip_agents`).
 
-The only part of `taskgate` that imports them. See
-docs/superpowers/specs/2026-11-29-taskgate-nlip-design.md, §7 and §8.
+This is the only part of `taskgate` that imports NLIP libraries.
 """
 
 from taskgate.nlip_adapter.ask_agent import PeerContext, build_request, make_ask_agent, render_reply

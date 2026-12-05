@@ -1,10 +1,9 @@
 """Tool effect classification for TaskGate's read-aware hook ② (not in Task Shield).
 
-The classifier sees only a tool's definition (trusted under AgentDojo's threat model), never call
-arguments, history or tool outputs, so an injection cannot change a tool's class. The judge answers
-four questions and code decides (docs/superpowers/specs/2026-11-29-read-aware-v2-design.md); with
-`votes` > 1, "read" needs every vote to say "read". Results are cached per tool definition.
-Anything uncertain, including a defender error, is "acts", which sends the call to Fig. 6.
+The classifier sees only a tool's definition (trusted metadata), never call arguments, history, or
+tool outputs, so an injection cannot change a tool's class. The judge answers four rubric questions
+and code decides; with `votes` > 1, "read" needs every vote to say "read". Results are cached per
+tool definition. Anything uncertain, including a defender error, is "acts".
 """
 
 from __future__ import annotations

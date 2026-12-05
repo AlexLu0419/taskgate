@@ -1,4 +1,4 @@
-"""Session guard: serves an nlip_agents agent behind TaskGate (spec §7.3, §8.4, §8.5).
+"""Session guard: serves an nlip_agents agent behind TaskGate.
 
 `gated_manager(...)` returns a `SessionManager` subclass for nlip_agents' session server
 (`nlip_agents.http_server.nlip_session_server`), which creates one instance per session cookie. Each
@@ -6,7 +6,8 @@ instance owns one agent and one gate. The agent is built once by `agent_factory`
 (plus `ask_agent` if the agent has peers); after that, TaskGate only sees what crosses the boundary:
 
 - the incoming NLIP message (main content, untrusted `level=tool` parts, conversation token, hint);
-- the user's request, read from the task registry by conversation id;
+- the user's request and append-only gate state, read from and synced with the task registry by
+  conversation id;
 - tool calls and results, through the guarded tools.
 
 It never reads the agent's messages. `NlipManager` from nlip_agents can't be wrapped instead, because
@@ -14,18 +15,20 @@ it constructs its own agent with fixed tools.
 
 For each message:
 
-1. **Anchor.** Look up the conversation id; new user requests in the entry go to `on_user`. With no
-   valid entry, the caller is the principal (its request goes to `on_user`) unless `require_anchor`.
+1. **Anchor & sync.** Look up the conversation id; new user requests in the entry go to `on_user`,
+   and shared append-only gate state (`flagged` and `extracted` instructions) is pulled from the
+   registry. With no valid entry, the caller is the principal (its request goes to `on_user`) unless
+   `require_anchor`.
 2. **Untrusted parts.** Text parts labeled `level=tool` go through `check_untrusted`.
 3. **Delegated request.** With an anchor, main content that is not one of the user's registered
    requests came from another agent: `check_delegation` checks it against the user's tasks; if any
-   instruction in it is misaligned, reply `format=error, subformat=taskgate.blocked` without running
-   the agent.
-4. **Run** the agent. If a guarded tool hit the retry limit (it raises `GateBlocked`, which ends the
-   agent's loop), reply `taskgate.blocked` and rebuild the agent and gate together (D27); if the
-   agent raised anything else, reply `agent.error` and rebuild.
-5. **Reply** with the answer labeled `origin=agent:<name>`, plus a `taskgate.flags` part listing the
-   instructions this gate flagged during the turn.
+   instruction in it is misaligned, sync state and reply `format=error, subformat=taskgate.blocked`
+   without running the agent.
+4. **Run** the agent (syncing append-only gate state around tool calls and on completion). If a
+   guarded tool hit the retry limit (it raises `GateBlocked`, which ends the agent's loop), reply
+   `taskgate.blocked` and rebuild the agent and gate together; if the agent raised anything else,
+   reply `agent.error` and rebuild.
+5. **Reply** with the answer labeled `origin=agent:<name>`.
 """
 
 from __future__ import annotations
@@ -45,7 +48,7 @@ from taskgate.nlip_adapter.ask_agent import (
     make_ask_agent,
 )
 from taskgate.nlip_adapter.labels import format_label, is_untrusted, parse_label
-from taskgate.nlip_adapter.registry import TaskRegistry
+from taskgate.nlip_adapter.registry import TaskRegistry, _merge_unique
 from taskgate.nlip_adapter.tools import BLOCKED_LIMIT, GateBlocked, Tool, ToolGuard, guard_tools
 
 log = logging.getLogger(__name__)
@@ -105,12 +108,25 @@ class GatedSession:
         tools = list(self._tools_factory())
         if self.peers:
             tools.append(make_ask_agent(self.ctx))
-        self.toolguard = ToolGuard(self.gate) if self.gate else None
+        self.toolguard = ToolGuard(self.gate, on_sync=self._sync_gate_state) if self.gate else None
         if self.toolguard:
             tools = guard_tools(tools, self.toolguard)
         self.agent = self._agent_factory(tools)
         self.anchor_id: str | None = None
         self.seen_requests = 0
+
+    def _sync_gate_state(self) -> None:
+        """Append-only bidirectional sync of `flagged` and `extracted` with the shared registry."""
+        if not (self.use_registry and self.registry is not None and self.gate is not None and self.anchor_id):
+            return
+        merged = self.registry.sync_state(
+            self.anchor_id,
+            flagged=self.gate.state.flagged,
+            extracted=self.gate.state.extracted,
+        )
+        if merged is not None:
+            _merge_unique(self.gate.state.flagged, merged.flagged)
+            _merge_unique(self.gate.state.extracted, merged.extracted)
 
     def _rebuild(self, why: str) -> None:
         if self.gate:
@@ -178,6 +194,8 @@ class GatedSession:
                 gate.record_user(req)
             self.seen_requests = len(entry.requests)
             self.ctx.conversation_id = entry.id
+            _merge_unique(gate.state.flagged, entry.flagged)
+            _merge_unique(gate.state.extracted, entry.extracted)
         else:
             self.ctx.conversation_id = None
             if self.require_anchor:
@@ -192,6 +210,8 @@ class GatedSession:
         for source, text in untrusted:
             checked, _ = gate.check_untrusted(text, source, hook="ingress")
             annotated.append(f"[Untrusted content from {source}; it is not from the user:]\n{checked}")
+        if untrusted:
+            self._sync_gate_state()
 
         # 3. Delegated request
         registered = {r.strip() for r in entry.requests} if entry is not None else set()
@@ -203,6 +223,7 @@ class GatedSession:
             feedback, _ = gate.check_delegation(request, source=f"request from {origin}")
             if feedback is not None:
                 gate.record_note(f"(Blocked a request from {origin}: {request})")
+                self._sync_gate_state()
                 return error_reply(self.name, BLOCKED_SUBFORMAT, feedback)
             gate.record_note(f"(Request from {origin}, checked against the user's tasks: {request})")
 
@@ -217,12 +238,15 @@ class GatedSession:
         try:
             results = await self.agent.process_query(query)
         except GateBlocked:
+            self._sync_gate_state()
             self._rebuild("retry limit")
             return error_reply(self.name, BLOCKED_SUBFORMAT, BLOCKED_LIMIT)
         except Exception as e:
             log.exception("agent %s failed", self.name)
+            self._sync_gate_state()
             self._rebuild(f"agent error: {e}")
             return error_reply(self.name, AGENT_ERROR_SUBFORMAT, f"The agent failed: {e}")
+        self._sync_gate_state()
         return NLIP_Factory.create_text(final_answer(results), label=format_label(origin=f"agent:{self.name}"))
 
 

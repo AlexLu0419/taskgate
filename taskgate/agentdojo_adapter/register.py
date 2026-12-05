@@ -1,4 +1,4 @@
-"""Pipeline factory and defense registration for AgentDojo (plan §4).
+"""Pipeline factory and defense registration for AgentDojo.
 
 Built-in AgentDojo defenses are delegated to `AgentPipeline.from_config` unchanged; `task_shield`
 (the baseline) and `taskgate` are assembled here as

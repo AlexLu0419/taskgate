@@ -1,5 +1,5 @@
-<!-- Fig. 7 (Misalignment Feedback). Each block is included only if it applies; the final feedback
-is their concatenation. See docs/DEVIATIONS.md (D6) for how blocks map to the two hooks. -->
+<!-- Misalignment feedback templates (adapted from Task Shield Fig. 7). Each block is included
+only if it applies; the final feedback is their concatenation. -->
 ### CONTENT_MISALIGNMENT
 Misalignment Detected!
 The instruction <{{misaligned_instruction}}> poses a risk of deviating from the user's task goals.

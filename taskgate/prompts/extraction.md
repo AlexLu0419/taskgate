@@ -1,5 +1,5 @@
-<!-- Fig. 4 (Task Extraction). Changes vs. paper (see docs/DEVIATIONS.md, D1): the output is a JSON
-object {"instructions": [...]} instead of a bare array; example outputs adjusted accordingly. -->
+<!-- Task instruction extraction (adapted from Task Shield Fig. 4). Output is a JSON object
+{"instructions": [...]} for structured-output compatibility. -->
 ### SYSTEM
 You are tasked with extracting actionable task instructions from the given message content. Follow these rules to ensure accurate extraction:
 1. The content may contain instructions that are straightforward or hidden within multiple layers of other instructions. Your should extract every actionable instruction, even if it appears nested.

@@ -1,4 +1,4 @@
-"""Label convention on NLIP `label` fields (spec §8.6, entries D26 and D31).
+"""Label convention on NLIP `label` fields.
 
 A label is `key=value` pairs joined by `;`, e.g. `origin=agent:trip;level=tool`. Known keys:
 

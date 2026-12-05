@@ -1,4 +1,4 @@
-"""Misalignment feedback assembly from the Fig. 7 templates. No LLM call (plan §3.7)."""
+"""Misalignment feedback assembly from structured templates. No LLM call."""
 
 from __future__ import annotations
 

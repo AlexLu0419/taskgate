@@ -1,4 +1,4 @@
-"""AgentDojo pipeline elements that put TaskGate's hooks into the agent loop (plan §4)."""
+"""AgentDojo pipeline elements that insert TaskGate's hooks into the agent loop."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Task instruction extraction E(M_i) (Fig. 4; plan §3.4)."""
+"""Task instruction extraction E(M_i)."""
 
 from __future__ import annotations
 

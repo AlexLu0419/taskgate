@@ -1,4 +1,4 @@
-"""`ask_agent`: the agent-to-agent tool (spec §8.3, entry D28).
+"""`ask_agent`: the agent-to-agent delegation tool over NLIP.
 
 It replaces nlip_agents' `connect_to_server` / `send_to_server`, which send plain text. Our tool's own
 code (not the LLM) builds the NLIP message:

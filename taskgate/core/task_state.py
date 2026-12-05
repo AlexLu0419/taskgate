@@ -1,4 +1,4 @@
-"""Per-conversation gate state: T_u, retry counter, verdicts, history (plan §3.6)."""
+"""Per-conversation gate state: T_u, retry counter, verdicts, history."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ class TaskState:
 
         Messages are grouped into units (an assistant message together with the tool results that
         answer its calls), and only whole units are dropped, so a tool call is never separated from
-        its output (App. C.4). If even the latest unit is too long, its tool outputs are shortened
+        its output. If even the latest unit is too long, its tool outputs are shortened
         instead.
         """
         msgs = [m for m in self.history if include_system or m.role != "system"]
